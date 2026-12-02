@@ -14,6 +14,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/simple-line-icons/2.5.5/css/simple-line-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.1/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.1/dist/ScrollTrigger.min.js" defer></script>
+    <script>document.documentElement.classList.add('js');</script>
     <link rel="stylesheet" href="portfolio.css">
     <script src="portfolio.js" defer></script>
 </head>
@@ -21,7 +22,10 @@
 <body>
     <nav class="site-nav" aria-label="Navigation principale"><a class="nav-brand" href="#accueil"
             aria-label="Retour à l'accueil">Victor Frappaz</a>
-        <ul>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu"
+            aria-label="Ouvrir le menu"><span class="nav-toggle__bar"></span><span class="nav-toggle__bar"></span><span
+                class="nav-toggle__bar"></span></button>
+        <ul id="nav-menu">
             <li><a href="#accueil">Accueil</a></li>
             <li><a href="#projets">Projets</a></li>
             <li><a href="#apropos">À propos de moi</a></li>
@@ -114,7 +118,7 @@
                     </div>
                 </div>
             </section>
-            <section class="projects">
+            <section class="projects" id="projets">
                 <article class="entry">
                     <p class="entry__meta">
                         Projet Personnel - Développement d'un jeu de simulation de ferme
@@ -197,7 +201,7 @@
             <section>
             </section>
         </section>
-        <section class="page-section projects-section" id="projets">
+        <section class="page-section projects-section" id="projets-details">
             <article id="farmGame">
                 <div class="ImageBox">
                     <img alt="" src="img/Farm-Game.png" />
@@ -662,6 +666,14 @@
                 aria-label="GitHub"><span class="icon-social-github"></span></a></div>
         <p>© 2026 Victor Frappaz</p>
     </footer>
+    <div class="project-modal" id="project-modal" hidden>
+        <div class="project-modal__panel" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+            <button type="button" class="project-modal__close" aria-label="Fermer le détail du projet">&times;</button>
+            <div class="project-modal__scroll" tabindex="0">
+                <div class="project-modal__body"></div>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>

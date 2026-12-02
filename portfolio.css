@@ -640,21 +640,6 @@ footer p {
     padding: 7px 3%;
   }
 
-  .nav-brand {
-    width: 38px;
-    height: 38px;
-    flex: 0 0 auto;
-  }
-
-  .site-nav ul {
-    gap: 0;
-  }
-
-  .site-nav li a {
-    padding: 8px 9px;
-    font-size: .72rem;
-  }
-
   .page-section {
     padding: 85px 5% 60px;
   }
@@ -755,24 +740,314 @@ footer p {
 }
 
 @media (max-width: 430px) {
-  .nav-brand {
-    display: none;
-  }
-
-  .site-nav {
-    justify-content: center;
-  }
-
-  .site-nav li a {
-    padding: 8px 7px;
-    font-size: .68rem;
-  }
-
   .skill-list {
     grid-template-columns: repeat(2, minmax(100px, 1fr));
   }
+}
 
+/* ============================================================
+   Fenêtre modale : détail d'un projet
+   ============================================================ */
+html {
+  scrollbar-gutter: stable;
+}
+
+html.modal-open,
+html.modal-open body {
+  overflow: hidden;
+}
+
+/* Avec JavaScript, les détails vivent dans la modale ; sans JS, la section
+   reste affichée sous l'aperçu et les liens "En savoir plus" font défiler. */
+.js .projects-section {
+  display: none;
+}
+
+.projects .entry a[href*="#"] {
+  cursor: pointer;
+}
+
+.project-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(8, 2, 14, .55);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  transition: opacity .25s ease;
+  overscroll-behavior: contain;
+}
+
+.project-modal[hidden] {
+  display: none;
+}
+
+.project-modal.is-open {
+  opacity: 1;
+}
+
+.project-modal__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(820px, 100%);
+  max-height: 90vh;
+  max-height: min(90dvh, 900px);
+  overflow: hidden;
+  border: 1px solid rgba(180, 50, 205, .55);
+  border-radius: 30px;
+  background: linear-gradient(160deg, #2a0836 0%, #170320 100%);
+  box-shadow: 0 25px 80px rgba(0, 0, 0, .55), 0 0 40px var(--purple-glow);
+  transform: translateY(24px) scale(.97);
+  transition: transform .3s ease;
+}
+
+.project-modal.is-open .project-modal__panel {
+  transform: none;
+}
+
+.project-modal__scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(180, 50, 205, .6) transparent;
+  outline: none;
+}
+
+.project-modal__scroll:focus-visible {
+  box-shadow: inset 0 0 0 2px #d16bea;
+  border-radius: 30px;
+}
+
+.project-modal__close {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  z-index: 2;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  padding: 0 0 3px;
+  border: 1px solid rgba(180, 50, 205, .7);
+  border-radius: 50%;
+  background: rgba(14, 4, 22, .75);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font: inherit;
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .2s ease, transform .25s ease;
+}
+
+.project-modal__close:hover,
+.project-modal__close:focus-visible {
+  background: rgb(68, 0, 82);
+  transform: rotate(90deg);
+}
+
+.project-modal__close:focus-visible {
+  outline: 2px solid #d16bea;
+  outline-offset: 2px;
+}
+
+.project-modal__body {
+  text-align: center;
+}
+
+.project-modal__body .ImageBox {
+  width: 100%;
+  height: 300px;
+  overflow: hidden;
+}
+
+.project-modal__body .ImageBox img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-bottom: 2px solid purple;
+}
+
+.project-modal__body h1 {
+  margin: 30px 5% 0;
+  color: var(--text-primary);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.project-modal__body h2 {
+  margin: 10px 5% 20px;
+  font-size: 1.15rem;
+  font-weight: 300;
+}
+
+@media (max-width: 760px) {
+  .project-modal {
+    padding: 12px;
+  }
+
+  .project-modal__panel {
+    border-radius: 22px;
+  }
+
+  .project-modal__scroll:focus-visible {
+    border-radius: 22px;
+  }
+
+  .project-modal__body .ImageBox {
+    height: 220px;
+  }
+
+  .project-modal__close {
+    top: 10px;
+    right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-modal,
+  .project-modal__panel,
+  .project-modal__close {
+    transition: none;
+  }
+}
+
+
+/* ============================================================
+   Responsive : photo de profil, formulaire, menu hamburger
+   ============================================================ */
+
+/* Photo de profil : la largeur en % la rendait minuscule sur téléphone */
+.home-section>section:first-child>img {
+  width: clamp(130px, 10vw, 180px);
+  height: auto;
+}
+
+.nav-toggle {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .site-nav {
+    min-height: 64px;
+    padding: 8px 4%;
+  }
+
+  .nav-brand {
+    padding: 8px 16px;
+    font-size: .9rem;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 1px solid var(--purple);
+    border-radius: 14px;
+    background: rgba(68, 0, 82, .5);
+    box-shadow: 0 0 22px var(--purple-glow);
+    cursor: pointer;
+  }
+
+  .nav-toggle:focus-visible {
+    outline: 2px solid #d16bea;
+    outline-offset: 3px;
+  }
+
+  .nav-toggle__bar {
+    display: block;
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background: #fff;
+    transition: transform .25s ease, opacity .2s ease;
+  }
+
+  .site-nav.menu-open .nav-toggle__bar:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .site-nav.menu-open .nav-toggle__bar:nth-child(2) {
+    opacity: 0;
+  }
+
+  .site-nav.menu-open .nav-toggle__bar:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* Les liens passent dans un panneau déroulant sous la barre */
+  .site-nav ul {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 14px 4% 20px;
+    background: rgba(14, 8, 20, .97);
+    border-bottom: 1px solid rgba(150, 74, 194, .28);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s;
+  }
+
+  .site-nav.menu-open ul {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity .22s ease, transform .22s ease, visibility 0s;
+  }
+
+  .site-nav li a {
+    display: block;
+    padding: 14px 18px;
+    font-size: 1rem;
+    text-align: center;
+  }
+
+  .site-nav li:last-child a:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 760px) {
+  /* 16px minimum : évite le zoom automatique d'iOS dans les champs */
+  #contact-form input,
+  #contact-form textarea {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 380px) {
   .grille {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
+  }
+
+  .moyenContact {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-toggle__bar,
+  .site-nav ul {
+    transition: none;
   }
 }
