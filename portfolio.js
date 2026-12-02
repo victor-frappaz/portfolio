@@ -3,8 +3,6 @@
   let previousY = window.scrollY;
   let ticking = false;
 
-  // La barre reste visible en haut de page, se cache en descendant et revient
-  // dès que l'utilisateur remonte suffisamment pour vouloir naviguer.
   function updateNavigation() {
     const currentY = window.scrollY;
     const delta = currentY - previousY;
@@ -23,7 +21,7 @@
     }
   }, { passive: true });
 
-  // Navigation interne douce et fermeture visuelle de la navbar après clic.
+
   document.querySelectorAll('.site-nav a[href^="#"]').forEach(link => {
     link.addEventListener('click', event => {
       const target = document.querySelector(link.getAttribute('href'));
@@ -36,7 +34,7 @@
     });
   });
 
-  // Apparitions au scroll : GSAP est facultatif, le contenu reste visible sans lui.
+
   function initAnimations() {
     if (!window.gsap || !window.ScrollTrigger) return;
     gsap.registerPlugin(ScrollTrigger);
@@ -64,7 +62,7 @@
   }
   window.addEventListener('load', initAnimations, { once: true });
 
-  // L'adresse reste reconstituée côté navigateur comme dans l'ancien portfolio.
+
   document.querySelectorAll('.emailObfusquee').forEach(element => {
     const user = element.dataset.emailUser;
     const domain = element.dataset.emailDomain;
@@ -76,8 +74,7 @@
     element.replaceChildren(anchor);
   });
 
-  // Le formulaire d'origine ne disposait pas de serveur d'envoi. On prépare
-  // donc un e-mail prérempli plutôt que de simuler un envoi côté navigateur.
+
   const form = document.querySelector('#contact-form');
   form?.addEventListener('submit', event => {
     event.preventDefault();
