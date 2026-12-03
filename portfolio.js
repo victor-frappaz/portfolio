@@ -182,6 +182,30 @@
       return article && article.matches('.projects-section > article') ? article : null;
     };
 
+    const ENDPOINT = 'https://formspree.io/f/maejwygp'; // fournie par Formspree
+    const status = document.querySelector('#form-status');
+
+    form?.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const button = form.querySelector('input[type="submit"]');
+      button.disabled = true;
+      try {
+        const response = await fetch(ENDPOINT, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) throw new Error();
+        form.reset();
+        status.textContent = 'Merci, votre message a bien été envoyé !';
+      } catch {
+        status.textContent = "L'envoi a échoué. Réessayez ou écrivez-moi directement par mail.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+
     function openProject(id, trigger, pushState = true) {
       const article = getProject(id);
 
