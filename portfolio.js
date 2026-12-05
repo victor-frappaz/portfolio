@@ -147,21 +147,35 @@
     element.replaceChildren(anchor);
   });
 
+
+  // Envoi du formulaire de contact via Formspree.
+  const ENDPOINT = 'https://formspree.io/f/maejwygp';
   const form = document.querySelector('#contact-form');
+  const formStatus = document.querySelector('#form-status');
 
-  form?.addEventListener('submit', event => {
+  form?.addEventListener('submit', async event => {
     event.preventDefault();
-
     if (!form.reportValidity()) return;
 
-    const data = new FormData(form);
+    const button = form.querySelector('input[type="submit"]');
+    const setStatus = text => { if (formStatus) formStatus.textContent = text; };
 
-    const subject = encodeURIComponent(`Prise de contact — ${data.get('name')}`);
-    const body = encodeURIComponent(
-      `Nom : ${data.get('name')}\nEmail : ${data.get('email')}\nEntreprise : ${data.get('company')}\nPoste : ${data.get('role') || 'Non précisé'}\n\nMessage :\n${data.get('message')}`
-    );
-
-    window.location.href = `mailto:victor.frappaz@etu.univ-grenoble-alpes.fr?subject=${subject}&body=${body}`;
+    button.disabled = true;
+    setStatus('Envoi en cours…');
+    try {
+      const response = await fetch(ENDPOINT, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' }
+      });
+      if (!response.ok) throw new Error('Envoi refusé');
+      form.reset();
+      setStatus('Merci, votre message a bien été envoyé !');
+    } catch (error) {
+      setStatus("L'envoi a échoué. Réessayez ou écrivez-moi directement par mail.");
+    } finally {
+      button.disabled = false;
+    }
   });
 
   const modal = document.querySelector('#project-modal');
@@ -182,29 +196,93 @@
       return article && article.matches('.projects-section > article') ? article : null;
     };
 
-    const ENDPOINT = 'https://formspree.io/f/maejwygp'; // fournie par Formspree
-    const status = document.querySelector('#form-status');
+    // Carrousel : si la photo d'en-tête (.ImageBox) contient plusieurs <img>,
+    // elle devient un carrousel (flèches, points, balayage, flèches du clavier).
+    // Avec une seule image, rien ne change.
+    let activeCarousel = null;
 
-    form?.addEventListener('submit', async event => {
-      event.preventDefault();
-      if (!form.reportValidity()) return;
-      const button = form.querySelector('input[type="submit"]');
-      button.disabled = true;
-      try {
-        const response = await fetch(ENDPOINT, {
-          method: 'POST',
-          body: new FormData(form),
-          headers: { Accept: 'application/json' }
-        });
-        if (!response.ok) throw new Error();
-        form.reset();
-        status.textContent = 'Merci, votre message a bien été envoyé !';
-      } catch {
-        status.textContent = "L'envoi a échoué. Réessayez ou écrivez-moi directement par mail.";
-      } finally {
-        button.disabled = false;
+    function makeButton(className, label, text) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = className;
+      button.setAttribute('aria-label', label);
+      button.textContent = text;
+      return button;
+    }
+
+    function buildCarousel(box) {
+      if (!box) return null;
+      const images = Array.from(box.querySelectorAll('img'));
+      if (images.length < 2) return null;
+
+      const track = document.createElement('div');
+      track.className = 'carousel__track';
+      track.append(...images);
+
+      const prev = makeButton('carousel__btn carousel__btn--prev', 'Photo précédente', '‹');
+      const next = makeButton('carousel__btn carousel__btn--next', 'Photo suivante', '›');
+      const dots = document.createElement('div');
+      dots.className = 'carousel__dots';
+
+      let index = 0;
+
+      // La case prend la hauteur de la photo affichée (les photos peuvent avoir
+      // des formats différents) ; recalculé au chargement et au redimensionnement.
+      function fitHeight() {
+        const height = images[index].getBoundingClientRect().height;
+        if (height) box.style.height = `${height}px`;
       }
-    });
+
+      function goTo(target) {
+        index = (target + images.length) % images.length;
+        track.style.transform = `translateX(-${index * 100}%)`;
+        dotButtons.forEach((dot, n) => {
+          if (n === index) dot.setAttribute('aria-current', 'true');
+          else dot.removeAttribute('aria-current');
+        });
+        fitHeight();
+      }
+
+      const dotButtons = images.map((_, n) => {
+        const dot = makeButton('carousel__dot', `Photo ${n + 1} sur ${images.length}`, '');
+        dot.addEventListener('click', () => goTo(n));
+        dots.append(dot);
+        return dot;
+      });
+
+      prev.addEventListener('click', () => goTo(index - 1));
+      next.addEventListener('click', () => goTo(index + 1));
+
+      // Balayage horizontal au doigt
+      let startX = null;
+      let startY = null;
+      box.addEventListener('touchstart', event => {
+        startX = event.touches[0].clientX;
+        startY = event.touches[0].clientY;
+      }, { passive: true });
+      box.addEventListener('touchend', event => {
+        if (startX === null) return;
+        const dx = event.changedTouches[0].clientX - startX;
+        const dy = event.changedTouches[0].clientY - startY;
+        startX = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) goTo(index + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      box.classList.add('carousel');
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-roledescription', 'carrousel');
+      box.setAttribute('aria-label', 'Photos du projet');
+      box.replaceChildren(track, prev, next, dots);
+      goTo(0);
+
+      const observer = new ResizeObserver(fitHeight);
+      images.forEach(img => observer.observe(img));
+
+      return {
+        go: delta => goTo(index + delta),
+        destroy: () => observer.disconnect()
+      };
+    }
 
     function openProject(id, trigger, pushState = true) {
       const article = getProject(id);
@@ -220,6 +298,7 @@
       );
 
       modalBody.querySelector('h1')?.setAttribute('id', 'project-modal-title');
+      activeCarousel = buildCarousel(modalBody.querySelector('.ImageBox'));
 
       modalScroll.scrollTop = 0;
       lastTrigger = trigger || document.activeElement;
@@ -250,6 +329,8 @@
       if (!isOpen) return;
 
       isOpen = false;
+      activeCarousel?.destroy();
+      activeCarousel = null;
 
       modal.classList.remove('is-open');
       document.documentElement.classList.remove('modal-open');
@@ -301,10 +382,12 @@
 
       if (event.key === 'Escape') {
         closeProject();
+      } else if (activeCarousel && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+        activeCarousel.go(event.key === 'ArrowLeft' ? -1 : 1);
       } else if (event.key === 'Tab') {
-        const focusables = [closeButton, modalScroll];
+        const focusables = Array.from(modal.querySelectorAll('button:not([disabled]), [tabindex="0"]'));
         const first = focusables[0];
-        const last = focusables[1];
+        const last = focusables[focusables.length - 1];
 
         if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();

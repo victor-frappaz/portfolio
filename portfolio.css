@@ -862,17 +862,23 @@ html.modal-open body {
   text-align: center;
 }
 
+/* La case épouse la hauteur de l'image : pas de bords noirs, image entière visible.
+   Seules les images très hautes sont plafonnées (max-height) et gardent alors
+   de fines bandes sur les côtés plutôt que d'être déformées. */
 .project-modal__body .ImageBox {
   width: 100%;
-  height: 300px;
+  height: auto;
   overflow: hidden;
+  border-bottom: 2px solid purple;
+  background: rgba(10, 3, 16, .85);
 }
 
 .project-modal__body .ImageBox img {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-bottom: 2px solid purple;
+  height: auto;
+  max-height: min(65vh, 560px);
+  object-fit: contain;
 }
 
 .project-modal__body h1 {
@@ -903,7 +909,7 @@ html.modal-open body {
   }
 
   .project-modal__body .ImageBox {
-    height: 220px;
+    height: auto;
   }
 
   .project-modal__close {
@@ -1048,6 +1054,149 @@ html.modal-open body {
 @media (prefers-reduced-motion: reduce) {
   .nav-toggle__bar,
   .site-nav ul {
+    transition: none;
+  }
+}
+
+
+/* Aperçu des projets sur téléphone : photo d'abord, puis texte et bouton dessous */
+#form-status {
+  min-height: 1.4em;
+  margin: 8px 0 0;
+  color: #e5a6f4;
+  font-size: .9rem;
+}
+
+@media (max-width: 760px) {
+  .home-section .projects .entry > a {
+    order: -1;
+  }
+
+  .projects .entry p a {
+    margin: 22px auto 0;
+  }
+}
+
+
+/* ============================================================
+   Carrousel de photos (fiches projet)
+   ============================================================ */
+.project-modal__body .carousel {
+  position: relative;
+  touch-action: pan-y;
+  transition: height .3s ease;
+}
+
+.carousel__track {
+  display: flex;
+  align-items: flex-start;
+  transition: transform .4s ease;
+}
+
+.project-modal__body .carousel__track img {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.carousel__btn {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0 0 4px;
+  transform: translateY(-50%);
+  border: 1px solid rgba(180, 50, 205, .7);
+  border-radius: 50%;
+  background: rgba(14, 4, 22, .7);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font: inherit;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.carousel__btn--prev {
+  left: 14px;
+}
+
+.carousel__btn--next {
+  right: 14px;
+}
+
+.carousel__btn:hover,
+.carousel__btn:focus-visible {
+  background: rgb(68, 0, 82);
+}
+
+.carousel__btn:focus-visible,
+.carousel__dot:focus-visible {
+  outline: 2px solid #d16bea;
+  outline-offset: 2px;
+}
+
+.carousel__dots {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 10px;
+  padding: 7px 12px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(14, 4, 22, .6);
+}
+
+.carousel__dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .25);
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+
+/* zone de toucher plus large que le point visible */
+.carousel__dot::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+
+.carousel__dot[aria-current="true"] {
+  background: #fff;
+  transform: scale(1.2);
+}
+
+@media (max-width: 760px) {
+  .carousel__btn {
+    width: 38px;
+    height: 38px;
+    font-size: 1.5rem;
+  }
+
+  .carousel__btn--prev {
+    left: 8px;
+  }
+
+  .carousel__btn--next {
+    right: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-modal__body .carousel,
+  .carousel__track,
+  .carousel__dot {
     transition: none;
   }
 }
